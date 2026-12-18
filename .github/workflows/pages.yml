@@ -19,8 +19,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
       # Cache busting: append ?v=<commit> to CSS/JS links so each deploy
       # forces browsers to fetch fresh assets. Source files stay untouched.
       - name: Build _site with versioned asset URLs
@@ -29,8 +29,8 @@ jobs:
           V="${GITHUB_SHA::8}"
           sed -i -E "s#((src|href)=\"(css|js)/[^\"?]+\.(css|js))\"#\1?v=${V}\"#g" _site/index.html
           grep -nE '(src|href)="(css|js)/' _site/index.html
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
