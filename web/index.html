@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Morse Trainer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23110f0d'/%3E%3Ccircle cx='7' cy='16' r='3' fill='%23ffb03b'/%3E%3Crect x='12' y='13' width='13' height='6' rx='3' fill='%23ffb03b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand" data-go="home" title="Back to start">
+      <span class="brand-mark"><i class="dot"></i><i class="dash"></i><i class="dot"></i></span>
+      <span>Morse Trainer</span>
+    </button>
+    <span class="crumb" id="crumb"></span>
+    <button class="btn small ghost nav-stats" data-go="stats">📈 Stats</button>
+  </header>
+
+  <main>
+    <!-- ============ HOME ============ -->
+    <section class="screen active" id="home">
+      <p class="eyebrow">Choose a training method</p>
+      <h1>How do you want to train today?</h1>
+      <div class="mode-cards">
+        <button class="mode-card" data-go="koch-setup">
+          <span class="mode-icon">🎧</span>
+          <span class="mode-title">Koch method</span>
+          <span class="mode-desc">Learn by <b>ear</b> at full speed. Start with two characters, add one more each time you copy 90% correctly.</span>
+          <span class="mode-meta" id="home-koch-meta"></span>
+        </button>
+        <button class="mode-card" data-go="v-sets">
+          <span class="mode-icon">👁</span>
+          <span class="mode-title">Visual method</span>
+          <span class="mode-desc">See a character and <b>key</b> its code (space bar or mouse), or see the code and <b>type</b> the character.</span>
+          <span class="mode-meta">Letters · numbers · signs · shortcodes</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ VISUAL: STEP 1 ============ -->
+    <section class="screen" id="v-sets">
+      <p class="eyebrow">Visual method · step 1 of 2</p>
+      <h1>What do you want to practise?</h1>
+
+      <h2>Character sets</h2>
+      <div class="set-grid">
+        <label class="set-card"><input type="checkbox" data-set="letters"><span><b>Alphabet</b><small>A – Z · 26</small></span></label>
+        <label class="set-card"><input type="checkbox" data-set="numbers"><span><b>Numbers</b><small>0 – 9 · 10</small></span></label>
+        <label class="set-card"><input type="checkbox" data-set="signs"><span><b>Signs</b><small>. , ? / = + … · 18</small></span></label>
+        <label class="set-card"><input type="checkbox" data-set="shortcodes"><span><b>Shortcodes</b><small>Prosigns &amp; Q-codes · 41</small></span></label>
+      </div>
+      <div class="presets">
+        <span class="muted">Quick pick:</span>
+        <button class="chip-btn" data-preset="letters">Alphabet</button>
+        <button class="chip-btn" data-preset="letters,numbers">+ Numbers</button>
+        <button class="chip-btn" data-preset="letters,numbers,signs">+ Signs</button>
+        <button class="chip-btn" data-preset="letters,numbers,signs,shortcodes">+ Shortcodes</button>
+      </div>
+      <div class="preview" id="v-preview"></div>
+
+      <h2>Direction</h2>
+      <div class="radio-row">
+        <label class="radio-card"><input type="radio" name="direction" value="c2k"><span><b>Character → Code</b><small>See <em>K</em>, key <em>−·−</em> with space bar or mouse</small></span></label>
+        <label class="radio-card"><input type="radio" name="direction" value="k2c"><span><b>Code → Character</b><small>See <em>−·−</em>, type <em>K</em> on the keyboard</small></span></label>
+        <label class="radio-card"><input type="radio" name="direction" value="mix"><span><b>Mixed</b><small>Both directions, chosen at random</small></span></label>
+      </div>
+
+      <h2>Options</h2>
+      <div class="options">
+        <label class="opt"><span>Sound</span><span class="switch"><input type="checkbox" id="v-sound"><i></i></span><small>Sidetone while keying, and play codes</small></label>
+        <label class="opt"><span>Repeat each item</span>
+          <select id="v-repeat"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="5">5×</option></select></label>
+        <label class="opt"><span>Auto-submit after pause</span><span class="switch"><input type="checkbox" id="v-auto"><i></i></span><small>Otherwise press Enter</small></label>
+        <label class="opt"><span>Show look-alikes in the question</span><span class="switch"><input type="checkbox" id="v-hint-ask"><i></i></span><small>Shows the inverted / reversed twins while you answer</small></label>
+        <label class="opt"><span>Show look-alikes when wrong</span><span class="switch"><input type="checkbox" id="v-hint-wrong"><i></i></span><small>Shows the twins next to the correct answer</small></label>
+        <label class="opt"><span>Adapt to my keying speed</span><span class="switch"><input type="checkbox" id="v-adaptive"><i></i></span><small>Learns your dot and dash lengths as you key</small></label>
+        <label class="opt wide"><span><span id="v-dash-label">Dot / dash threshold</span> <output id="v-dash-out"></output></span>
+          <input type="range" id="v-dash" min="100" max="450" step="10"><small id="v-dash-help"></small></label>
+        <label class="opt wide"><span>Pause before auto-submit <output id="v-submit-out"></output></span>
+          <input type="range" id="v-submit" min="500" max="3000" step="100"></label>
+        <label class="opt wide"><span>Tone <output id="v-freq-out"></output></span>
+          <input type="range" id="v-freq" min="400" max="1000" step="10"></label>
+      </div>
+
+      <div class="actions">
+        <button class="btn ghost" data-go="home">← Back</button>
+        <button class="btn primary" id="v-next">Next: choose order →</button>
+      </div>
+    </section>
+
+    <!-- ============ VISUAL: STEP 2 ============ -->
+    <section class="screen" id="v-order">
+      <p class="eyebrow">Visual method · step 2 of 2</p>
+      <h1>In what order?</h1>
+      <div class="radio-col">
+        <label class="radio-card big"><input type="radio" name="order" value="sequential"><span><b>Sequential</b><small>In natural order: A, B, C … 1, 2, 3 … Good for a first pass.</small></span></label>
+        <label class="radio-card big"><input type="radio" name="order" value="pairs"><span><b>Pairs</b><small>Look-alike families back to back: codes that are <b>inverted</b> (A ·− / N −·) or <b>reversed</b> (B −··· / V ···−). Trains you to tell them apart.</small><span class="pair-preview" id="v-pair-preview"></span></span></label>
+        <label class="radio-card big"><input type="radio" name="order" value="random"><span><b>Random</b><small>Shuffled, no item twice in a row. The real test.</small></span></label>
+      </div>
+      <p class="summary" id="v-summary"></p>
+      <div class="actions">
+        <button class="btn ghost" data-go="v-sets">← Back</button>
+        <button class="btn primary" id="v-start">Start training ▶</button>
+      </div>
+    </section>
+
+    <!-- ============ VISUAL: TRAINING ============ -->
+    <section class="screen" id="v-train">
+      <div class="train-head">
+        <div class="progress"><div class="bar" id="t-bar"></div></div>
+        <div class="train-stats">
+          <span id="t-count"></span>
+          <span id="t-score"></span>
+          <label class="mini-switch" title="Sound on/off"><input type="checkbox" id="t-sound"> 🔊 Sound</label>
+          <label class="mini-switch" title="Show inverted / reversed look-alikes while answering"><input type="checkbox" id="t-hint-ask"> Twins in question</label>
+          <label class="mini-switch" title="Show inverted / reversed look-alikes after a wrong answer"><input type="checkbox" id="t-hint-wrong"> Twins when wrong</label>
+          <button class="btn small ghost" id="t-quit">Finish now</button>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="tag" id="t-tag"></div>
+        <div class="prompt" id="t-prompt"></div>
+        <div class="meaning" id="t-meaning"></div>
+        <div class="hint-twins" id="t-twins"></div>
+
+        <!-- character -> code -->
+        <div class="answer" id="t-keyer">
+          <div class="keyed" id="k-code"></div>
+          <button class="keypad" id="k-pad" tabindex="-1">
+            <span class="keypad-label">Hold to key</span>
+            <span class="meter"><span class="meter-fill" id="k-meter"></span><span class="meter-mark"></span></span>
+            <span class="keypad-hint">short = dot · long = dash · threshold <b id="k-th"></b></span>
+          </button>
+          <p class="hint"><kbd>Space</kbd> or <kbd>mouse</kbd> to key · <kbd>Enter</kbd> submit · <kbd>Backspace</kbd> undo · <kbd>Esc</kbd> clear</p>
+        </div>
+
+        <!-- code -> character -->
+        <div class="answer" id="t-type">
+          <input id="t-input" class="type-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="?">
+          <div class="type-row">
+            <button class="btn small ghost" id="t-replay" tabindex="-1">▶ Play again</button>
+            <button class="btn small primary" id="t-submit" tabindex="-1">Submit ⏎</button>
+          </div>
+          <p class="hint">Type the character and press <kbd>Enter</kbd>. Prosigns can be typed as <kbd>AR</kbd> or <kbd>&lt;AR&gt;</kbd>.</p>
+        </div>
+
+        <div class="feedback" id="t-feedback"></div>
+      </div>
+    </section>
+
+    <!-- ============ REPORT (visual) ============ -->
+    <section class="screen" id="report">
+      <p class="eyebrow">Session report</p>
+      <h1 id="r-title"></h1>
+      <div class="stat-row" id="r-stats"></div>
+      <div id="r-table"></div>
+      <div class="actions">
+        <button class="btn ghost" data-go="home">Home</button>
+        <button class="btn ghost" data-go="v-sets">Change settings</button>
+        <button class="btn" id="r-again">Same again</button>
+        <button class="btn primary" id="r-retry">Practise mistakes</button>
+      </div>
+    </section>
+
+    <!-- ============ STATS ============ -->
+    <section class="screen" id="stats">
+      <p class="eyebrow">Your progress</p>
+      <h1>Stats</h1>
+      <div class="filters" role="group" aria-label="Time range">
+        <span class="muted small">Show</span>
+        <button class="seg" data-range="7">7 days</button>
+        <button class="seg" data-range="30">30 days</button>
+        <button class="seg" data-range="90">90 days</button>
+        <button class="seg" data-range="0">All time</button>
+      </div>
+      <div id="st-body"></div>
+
+      <h2>Your data</h2>
+      <div class="data-box">
+        <p class="muted small" id="st-storage"></p>
+        <div class="actions left">
+          <button class="btn" id="st-export">⬇ Export backup (JSON)</button>
+          <button class="btn" id="st-import-btn">⬆ Import backup</button>
+          <input type="file" id="st-import" accept="application/json,.json" hidden>
+          <button class="btn ghost danger" id="st-delete">Delete history</button>
+        </div>
+        <p class="small" id="st-msg"></p>
+      </div>
+    </section>
+
+    <!-- ============ KOCH: SETUP ============ -->
+    <section class="screen" id="koch-setup">
+      <p class="eyebrow">Koch method</p>
+      <h1>Learn by ear, one character at a time</h1>
+      <ol class="how">
+        <li>Characters are played at <b>full speed</b> so you learn their <em>sound</em>, not dots and dashes to count.</li>
+        <li>Listen to random 5-letter groups and type what you hear. Don't stop on a missed one, just keep going.</li>
+        <li>Score <b>90% or better</b> and the next character unlocks.</li>
+      </ol>
+
+      <div class="lesson-box">
+        <div class="lesson-head">
+          <button class="btn small ghost" id="ks-prev" title="Previous lesson">◀</button>
+          <div><div class="lesson-num" id="ks-lesson"></div><div class="muted small" id="ks-lesson-sub"></div></div>
+          <button class="btn small ghost" id="ks-next" title="Next lesson">▶</button>
+        </div>
+        <div class="koch-chars" id="ks-chars"></div>
+        <div class="intro-display" id="ks-intro"></div>
+        <div class="actions left">
+          <button class="btn" id="ks-hear-new"></button>
+          <button class="btn ghost" id="ks-hear-all">Hear all characters</button>
+        </div>
+      </div>
+
+      <h2>Settings</h2>
+      <div class="options">
+        <label class="opt"><span>Character speed</span><span class="num-input"><input type="number" id="ks-wpm" min="5" max="50"> WPM</span><small>How fast each character sounds (keep ≥ 18)</small></label>
+        <label class="opt"><span>Effective speed</span><span class="num-input"><input type="number" id="ks-eff" min="3" max="50"> WPM</span><small>Farnsworth: extra space between characters</small></label>
+        <label class="opt"><span>Session length</span>
+          <select id="ks-dur"><option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option><option value="180">3 min</option><option value="300">5 min</option></select></label>
+        <label class="opt"><span>Group size</span>
+          <select id="ks-group"><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="0">Random 2–7</option></select></label>
+        <label class="opt wide"><span>Tone <output id="ks-freq-out"></output></span><input type="range" id="ks-freq" min="400" max="1000" step="10"></label>
+      </div>
+
+      <div id="ks-history"></div>
+
+      <div class="actions">
+        <button class="btn ghost" data-go="home">← Back</button>
+        <button class="btn primary" id="ks-start">Start session ▶</button>
+      </div>
+    </section>
+
+    <!-- ============ KOCH: SESSION ============ -->
+    <section class="screen" id="koch-train">
+      <div class="train-head">
+        <div class="progress"><div class="bar" id="kt-bar"></div></div>
+        <div class="train-stats"><span id="kt-lesson"></span><span id="kt-time"></span></div>
+      </div>
+      <div class="stage">
+        <div class="listen-status" id="kt-status"></div>
+        <textarea id="kt-input" class="copy-input" rows="4" spellcheck="false" autocomplete="off" autocapitalize="characters" placeholder="Type what you hear…"></textarea>
+        <p class="hint">Separate groups with spaces (optional). Missed one? Skip it and keep going. <kbd>Enter</kbd> = check.</p>
+        <div class="actions center">
+          <button class="btn ghost" id="kt-stop">■ Stop</button>
+          <button class="btn primary" id="kt-check">Check ✓</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ KOCH: RESULT ============ -->
+    <section class="screen" id="koch-result">
+      <p class="eyebrow" id="kr-eyebrow"></p>
+      <h1 id="kr-title"></h1>
+      <div class="stat-row" id="kr-stats"></div>
+      <h2>What was sent vs. what you copied</h2>
+      <div class="legend"><span class="lg ok">correct</span><span class="lg sub">wrong</span><span class="lg del">missed</span><span class="lg ins">extra</span></div>
+      <div class="compare" id="kr-compare"></div>
+      <h2 id="kr-table-title">Characters you missed</h2>
+      <div id="kr-table"></div>
+      <div class="actions">
+        <button class="btn ghost" data-go="koch-setup">Settings</button>
+        <button class="btn" id="kr-again">Try again</button>
+        <button class="btn primary" id="kr-next">Next lesson →</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/morse.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/stats.js"></script>
+</body>
+</html>
