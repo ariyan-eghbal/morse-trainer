@@ -62,7 +62,26 @@ let leaveFns = [];
 const onLeave = fn => leaveFns.push(fn);
 const CRUMBS = { home: '', 'v-sets': 'Visual', 'v-order': 'Visual', 'v-train': 'Visual · training', report: 'Visual · report',
   'koch-setup': 'Koch', 'koch-train': 'Koch · listening', 'koch-result': 'Koch · result', stats: 'Stats' };
-function go(id) {
+/* Browser history: every screen change is a history entry, so Back/Forward move between steps.
+   Training screens are one-shot: leaving one (finishing, quitting or pressing Back) replaces its
+   entry, and history never re-enters a finished session — it lands on that session's setup screen. */
+const SESSION = new Set(['v-train', 'koch-train']);
+const SETUP_OF = { 'v-train': 'v-order', report: 'v-order', 'koch-train': 'koch-setup', 'koch-result': 'koch-setup' };
+const LINKABLE = new Set(['home', 'v-sets', 'v-order', 'koch-setup', 'stats']);
+let current = null;
+const screenUrl = id => (id === 'home' ? location.pathname + location.search : '#' + id);
+const hashScreen = () => decodeURIComponent(location.hash.slice(1));
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+function go(id, { fromHistory = false } = {}) {
+  if (!fromHistory) {
+    const st = history.state || {};
+    // Quitting a session back to its own setup screen: step back instead of stacking a duplicate.
+    if (SESSION.has(current) && id === SETUP_OF[current] && st.prev === id) { history.back(); return; }
+    const entry = { screen: id, prev: SESSION.has(current) ? st.prev : current };
+    if (current === null || SESSION.has(current)) history.replaceState(entry, '', screenUrl(id));
+    else history.pushState(entry, '', screenUrl(id));
+  }
+  current = id;
   leaveFns.splice(0).forEach(f => { try { f(); } catch (e) { console.error(e); } });
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
@@ -73,6 +92,20 @@ function go(id) {
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-go]');
   if (b) go(b.dataset.go);
+});
+window.addEventListener('popstate', e => {
+  let id = (e.state && e.state.screen) || hashScreen() || 'home';
+  // A training entry can only be reached with Forward after leaving it; it can't resume, so undo the step.
+  if (SESSION.has(id) && current !== null && !SESSION.has(current)) { history.back(); return; }
+  const ok = SESSION.has(id) ? false
+    : id === 'report' ? !!(T && T.phase === 'done')
+    : id === 'koch-result' ? !!(K && K.result)
+    : !!document.getElementById(id);
+  if (!ok) {
+    id = SETUP_OF[id] || 'home';
+    history.replaceState({ ...(e.state || {}), screen: id }, '', screenUrl(id));
+  }
+  go(id, { fromHistory: true });
 });
 function listen(target, type, fn, opts) {
   target.addEventListener(type, fn, opts);
@@ -502,6 +535,15 @@ enter['v-train'] = () => {
     if (e.code === 'Space') { e.preventDefault(); keyer.release(); }
   });
   listen(window, 'blur', () => keyer.release());
+  // Left mid-session (e.g. browser Back): stop timers and keep the answers given so far.
+  onLeave(() => {
+    if (!T || T.phase === 'done') return;
+    clearTimeout(T.timer);
+    keyer.cancel();
+    T.phase = 'done';
+    T.endedAt = Date.now();
+    recordVisual();
+  });
   showQuestion();
 };
 
@@ -845,4 +887,8 @@ $('#kr-next').addEventListener('click', () => { ks.lesson = Math.min(MAX_LESSON,
 enter.home = () => {
   $('#home-koch-meta').textContent = 'Lesson ' + ks.lesson + ' of ' + MAX_LESSON + ' · ' + kochChars(ks.lesson).join(' ');
 };
-go('home');
+// Start once every script (stats.js too) has registered its screens; honour a #screen link.
+document.addEventListener('DOMContentLoaded', () => {
+  const start = hashScreen();
+  go(LINKABLE.has(start) ? start : SETUP_OF[start] || 'home');
+});
